@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>世界树 · 树与音乐</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="world3d.css">
+
+<!-- 先定配色，避免首屏闪一下深色 -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search).get('palette');
+  var p = (q === 'paper' || q === 'night' || q === 'warm') ? q
+    : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper');
+  document.documentElement.dataset.palette = p;
+})();
+</script>
+
+
+<!-- Three.js ES Module（import map，本地 vendor，离线可用） -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- 3D 画布容器 -->
+<div id="stage"></div>
+<section class="world-load" id="worldLoad" role="status">
+  <p id="worldLoadMessage">正在加载地球…</p>
+  <button type="button" id="worldReload" hidden>重新加载</button>
+</section>
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="返回树与音乐">← 树与音乐</a>
+</header>
+<nav class="world-nav" aria-label="地球视图">
+  <button type="button" id="treeMode" aria-pressed="true">世界树</button>
+  <button type="button" id="radioMode" aria-pressed="false">全球电台</button>
+</nav>
+<section class="world-intro" aria-label="世界树">
+  <h1>世界树</h1>
+  <p>在地图上找一棵树，听听它的声音。</p>
+</section>
+<section class="radio-intro" aria-label="全球电台">
+  <h1>全球电台</h1>
+  <p>转动地球，选一个地方来听。</p>
+</section>
+<p class="world-controls">拖动旋转 <span>·</span> 滚动或捏合缩放</p>
+
+<aside class="radio-panel" id="radioPanel" aria-label="电台目录" hidden>
+  <button id="radioPanelToggle" type="button" aria-expanded="false" aria-controls="radioList">电台目录 <span aria-hidden="true">⌃</span></button>
+  <div class="radio-tabs" role="group" aria-label="电台列表">
+    <button type="button" data-radio-tab="nearby" aria-pressed="true">附近</button>
+    <button type="button" data-radio-tab="favorites" aria-pressed="false">收藏</button>
+    <button type="button" data-radio-tab="history" aria-pressed="false">历史</button>
+  </div>
+  <p id="radioLocal" class="radio-local" aria-live="polite"></p>
+  <div id="radioList" class="radio-list"></div>
+  <p id="radioSource" class="radio-source"></p>
+</aside>
+<section class="radio-player" id="radioPlayer" aria-label="电台播放器" hidden>
+  <button type="button" id="radioToggle" aria-label="播放电台">▶</button>
+  <div class="radio-now">
+    <strong id="radioTitle"></strong>
+    <span id="radioStatus" aria-live="polite"></span>
+  </div>
+  <label for="radioVolume">音量</label>
+  <input id="radioVolume" type="range" min="0" max="1" step="0.01">
+</section>
+
+<!-- 计数 -->
+<div class="count" id="count" hidden></div>
+
+<!-- 状态提示 -->
+<div class="status" id="status"></div>
+
+<!-- 工具栏 -->
+<div class="toolbar">
+  <button class="ghost" id="pickBtn">放一棵树</button>
+  <div class="loc">
+    <input id="locSearch" type="text" placeholder="搜一个地名，把地球转过去">
+    <button class="ghost tiny" id="locGo" disabled>去</button>
+    <span class="loc-hint" id="locHint"></span>
+  </div>
+  <!-- 小飞机：带你去一个地方，或把一棵树寄到那里 -->
+  <button class="plane-btn" id="planeBtn" aria-expanded="false" aria-controls="planePanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12.1 21 3.4c.7-.3 1.4.4 1.1 1.1l-8.7 18.8c-.3.7-1.3.6-1.5-.1l-2.1-6.8-6.8-2.1c-.7-.2-.8-1.2-.1-1.5Z"/><path d="m9.8 16.4 11-13"/></svg>
+    <span>小飞机</span>
+    <span class="plane-badge" id="planeBadge">1</span>
+  </button>
+  <button class="ghost tiny danger" id="clearBtn">清空</button>
+</div>
+
+<!-- 小飞机面板 -->
+<div class="plane-panel" id="planePanel" hidden>
+  <div class="plane-head">
+    <div>
+      <div class="plane-title">小飞机</div>
+      <div class="plane-sub" id="planeRule">每 12 小时有一次起飞机会</div>
+    </div>
+    <div class="plane-segs" role="group" aria-label="重置间隔">
+      <button class="plane-seg on" data-reset="12">12 小时</button>
+      <button class="plane-seg" data-reset="24">1 天</button>
+    </div>
+  </div>
+
+  <div class="plane-field">
+    <input id="planeDest" type="text" placeholder="想去哪儿？例如 曼谷 / 京都 / 冰岛" autocomplete="off" spellcheck="false">
+    <div class="plane-suggest" id="planeSuggest" hidden></div>
+  </div>
+
+  <div class="plane-modes" role="group" aria-label="飞行方式">
+    <button class="plane-mode on" data-mode="visit">去看看</button>
+    <button class="plane-mode" data-mode="send">把树寄过去</button>
+  </div>
+
+  <div class="plane-send" id="planeSend" hidden>
+    <select id="planeTree" aria-label="选择要寄走的树"></select>
+  </div>
+
+  <div class="plane-foot">
+    <div class="plane-note" id="planeNote">只带你过去看看，树不动。</div>
+    <button class="plane-go" id="planeGo" disabled>起飞</button>
+  </div>
+  <div class="plane-next" id="planeNext"></div>
+</div>
+
+<!-- 飞行动画层 -->
+<div class="fly-layer" id="flyLayer" hidden aria-hidden="true">
+  <svg class="fly-plane" id="flyPlane" viewBox="0 0 24 24"><path d="M2.2 12.1 21 3.4c.7-.3 1.4.4 1.1 1.1l-8.7 18.8c-.3.7-1.3.6-1.5-.1l-2.1-6.8-6.8-2.1c-.7-.2-.8-1.2-.1-1.5Z"/><path d="m9.8 16.4 11-13"/></svg>
+  <div class="fly-trail" id="flyTrail"></div>
+</div>
+
+<!-- 树的卡片 -->
+<aside class="card" id="card">
+  <button class="card-close" id="cardClose" aria-label="关闭">×</button>
+  <div class="card-body">
+    <div class="card-img" id="cardImg" hidden></div>
+    <div class="card-name" id="cardName"></div>
+    <div class="card-tree" id="cardTree"></div>
+    <div class="card-song" id="cardSong" hidden></div>
+    <div class="card-visit" id="cardVisit"></div>
+    <button class="card-grove-open" id="cardGroveOpen" aria-expanded="false" aria-controls="cardGrove">看这一丛</button>
+    <div class="card-grove" id="cardGrove" hidden>
+      <canvas id="groveCv"></canvas>
+      <div class="card-grove-cap" id="groveCap"></div>
+    </div>
+    <div class="card-species" id="cardSpecies"></div>
+    <div class="card-imagery" id="cardImagery"></div>
+    <div class="card-flight" id="cardFlight" hidden></div>
+    <div class="card-loc" id="cardLoc"></div>
+    <div class="card-loc-src" id="cardLocSrc" hidden></div>
+    <div class="card-loc-edit" id="cardLocEdit" hidden>
+      <input id="cardLocInput" type="text" inputmode="text" placeholder="地名，或 13.75,100.50" aria-label="新的位置">
+      <button id="cardLocSave" type="button">改到这里</button>
+      <button id="cardLocCancel" type="button">取消</button>
+      <div class="card-loc-hint" id="cardLocHint"></div>
+    </div>
+    <button class="card-loc-fix" id="cardLocFix" type="button">位置不对？改坐标</button>
+    <div class="card-date" id="cardDate"></div>
+    <button class="card-listen" id="cardListen">听这棵树 · 进入它的声音</button>
+  </div>
+</aside>
+
+<input type="file" id="fileImg" accept="image/*" hidden>
+
+<!-- 离线地域 → 树种（卡片的「这一带常见」就来自这里） -->
+<script src="exif.js"></script>
+<script src="data/species.js"></script>
+<!-- 树形库 + 画法：卡片里的「这一丛」复用树页同一套形态与画法 -->
+<script src="forms.js"></script>
+<script src="tree-sample.js"></script>
+
+<script id="worldBoot">
+(function () {
+  var panel = document.getElementById('worldLoad');
+  var message = document.getElementById('worldLoadMessage');
+  var reload = document.getElementById('worldReload');
+  reload.addEventListener('click', function () { location.reload(); });
+  var timeout = setTimeout(function () {
+    window.showWorldLoadError('地球加载超时。');
+  }, 12000);
+  window.showWorldLoadError = function (text) {
+    clearTimeout(timeout);
+    message.textContent = text;
+    reload.hidden = false;
+    panel.hidden = false;
+  };
+  window.showWorldReady = function () {
+    clearTimeout(timeout);
+    panel.hidden = true;
+  };
+
+  if (document.body.hasAttribute('data-standalone-radio')) return;
+  if (location.protocol === 'file:') {
+    function loadScript(name) {
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = name;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.body.appendChild(script);
+      });
+    }
+    loadScript('three-local.js').then(function () {
+      return loadScript('world3d-local.js');
+    }).catch(function () {
+      window.showWorldLoadError('无法读取地球文件。');
+    });
+  } else {
+    import('./world3d.js').catch(function (error) {
+      console.error(error);
+      window.showWorldLoadError('无法加载地球。');
+    });
+  }
+})();
+</script>
+</body>
+</html>
