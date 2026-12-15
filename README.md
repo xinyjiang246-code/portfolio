@@ -1,99 +1,47 @@
-# eeeZora — 3D 桌面 / 一间会生长的房间
+# eeeZora · 个人网站
 
-主站是一张可以走进去的 3D 桌面：电脑打开作品，软木板是经历，唱机是在听，风琴袋是影视笔记。
-2025 版的 2.5D 房间没有删，归档在 `archive/`，同时作为作品里的一条「一间会生长的房间 · 2025 版」。
+## 我要看网站，点哪个？
 
-## 在线地址
+**双击根目录的 `demo3d.html`** —— 就这一个文件，用 Chrome / Edge / Safari 都能直接打开，离线也能看（样式、图片、字体、脚本全部内嵌在这一个文件里，约 7.7 MB）。
 
-- **3D 主站**：<https://xinyjiang246-code.github.io/portfolio/demo3d.html>
-- **树与音乐**（仓库内托管）：<https://xinyjiang246-code.github.io/portfolio/works/tree-music/index.html>
-- **对话间 Rooms**：需要本地服务，说明见 [`works/rooms.md`](works/rooms.md)
+- 线上地址：<https://xinyjiang246-code.github.io/portfolio/demo3d.html>
+- 手机或别人的电脑：直接发线上链接，或者把这一个 `demo3d.html` 发过去也行。
+- 树与音乐（另一个作品页）：<https://xinyjiang246-code.github.io/portfolio/works/tree-music/index.html>
+- 2025 版旧房间：双击 `archive/index.html`（已归档）。
 
-## 直接看
+## 目录里都是什么
 
-- 3D 主站：**双击 `demo3d.html`**，字体和图片都内嵌在这一个文件里，离线可用、可直接发布。
-- 2025 版房间：**双击 `archive/index.html`**，左下角有归档标记和回主站的入口。
-- 发布包：`deploy/`（`index.html` + `archive/` + `og-cover.jpg`），整个目录直接当静态站上传。
-- 不要双击根目录的 `index.html`，那是 Vite 源码入口，需要开发服务器。
+| 位置 | 是什么 | 能不能删 |
+| --- | --- | --- |
+| `demo3d.html` | **网站成品**（本地打开 + 线上发布用的是同一个文件） | 不能删 |
+| `简历二维码/` | 简历上用的二维码（`contact` 扫开是名片页，`github` 扫开是网站首页），PNG 和 SVG 各一份 | 不要删 |
+| `源码/` | 改网站用的工程：`src/demo3d.ts` 是场景 / 内容 / 交互源码，`build-3d.py` 是打包脚本，`node_modules` 是打包依赖 | 改站时别删 |
+| `works/`、`archive/` | 线上仓库同时托管的作品页（树与音乐）、2025 版旧房间，网址路径依赖这两个文件夹 | 线上在用，别删 |
+| `404.html`、`.nojekyll` | GitHub Pages 用的 404 页和配置 | 别删 |
+| `归档/` | 早期原型 HTML、旧版设计文档、旧 Vite 源码、原始素材和照片。**平时完全用不到**，想腾空间可以整个删掉 | 可以整个删 |
 
-## 改 3D 主站
+## 以后怎么改
 
-| 改什么 | 改哪里 |
-| --- | --- |
-| 页面结构、样式、内嵌图片 | `demo3d.html` |
-| 场景、物件、点击、纸页、深链 | `src/demo3d.ts` |
-| 板子六段 / 作品条目 / 文案 | `src/demo3d.ts` 里的 `hotspots`、`projects` |
-
-改完重新打包，默认只更新主文件 `demo3d.html`：
+1. 改**样式 / 页面结构 / 内嵌图片**：直接改 `demo3d.html` 里的 CSS 或 HTML 外壳。
+2. 改**文字内容 / 板子页面 / 3D 场景 / 交互**：改 `源码/src/demo3d.ts`。
+3. 在项目根目录执行打包（只重写 `demo3d.html`，不动别的文件）：
 
 ```bash
-python3 build-3d.py
-# → demo3d.html
-
-python3 build-3d.py --release
-# 要发布时才加 --release，额外写 deploy/index.html
+python3 源码/build-3d.py
 ```
 
-### 内容规则（这次改版定下来的）
+> 打包用的是 `源码/node_modules` 里的 esbuild；如果以后删了 `node_modules`，先在 `源码/` 里跑 `npm i`。
 
-- **板子六段**：每段只写 `决定 / 动作 / 结果` 三块，每块只留一个能被验证的细节。结果可以是一次失败，失败比成功可信。
-- **作品四条**：固定五行 `是什么 / 我的角色 / 时间 / 我改动的判断 / 结果`。第四行是唯一能证明「在做判断而不是执行」的地方；写不出第四行就不放进去。
-- **中英分工**：中文管语气，英文管信息。英文短句、动词开头，三秒内能看到 role 和 result，不做逐句翻译。
-- **未来发展**：三个方向可以列，但只展开一个具体场景（谁、在什么时刻、不用再做什么）。
-
-### 交互节奏
-
-- 第一屏是一张盖在桌面上的纸：左边是名字，右边就是那张真的桌子（3D 场景在纸后面持续出帧）。点名字（或按 Enter），纸往左退开，镜头推进到桌面。要直达作品，用 `?open=projects`。
-- 物件标签默认只亮「作品」「关于我」；鼠标移动或 2 秒后全部浮出；9 秒后整体淡到 40%。
-- 板子右下角有一张 `HIRING` 便签：点开是招聘视角的四个方向（Build / Research / Content / Strategy）。
-- 顶栏「作品」一直可见，给赶时间的人一条低门槛出口。
-- 顶栏有一个实心的「联系」：打开桌面上那张立着的名片（邮箱、索取 PDF 简历、LinkedIn / GitHub / 小红书）；桌面上也有同一张卡，点它同样能打开。
-- 首屏左下字标旁有一句定位（经济学 · 法律 · AI，跨着国界做东西），英文界面自动切成英文那行，手机端隐藏。
-
-### URL 参数
+## 常用深链参数
 
 | 参数 | 作用 |
 | --- | --- |
-| `?open=projects` | 直接进作品文件夹 |
-| `?open=projects&item=0…4` | 直接翻到某一件作品（0 是脉脉用户研究，4 是 2025 版归档） |
-| `?open=contact` | 直接打开名片 |
-| `?open=board&tab=0…5` | 直接打开板子某一页 |
-| `?open=hiring` | 直接打开招聘视角 |
-| `?open=films` / `?open=experience` | 影视笔记 / 在听 |
-| `?still` | 跳过开场，直接落定；截图和出 og 图用 |
+| `?still` | 跳过封面直接落到桌面 |
+| `?open=projects` | 直接打开作品页 |
+| `?open=contact` | 直接打开名片页（简历二维码用的就是这个） |
+| `?open=board&tab=0…6` | 直接打开软木板第 N 个主题页（01 本科 … 07 校园） |
+| `?theme=night` | 夜间模式 |
 
-## 发布
+## 线上发布
 
-`deploy/` 已经是完整静态站，GitHub Pages、Vercel 都能直接放。还差两件：
-
-1. 域名。买好之后把 `deploy/index.html` 里 `og:image` 的相对路径换成绝对地址（现在是 `./og-cover.jpg`）。
-2. 首屏 2.9MB 是字体和图片全内嵌的代价；换域名后可以考虑把字体拆成单独文件走缓存，但单文件离线版要保留。
-
-旅行照片固定 4 张（`travelShots`）。每多一张都会稀释「这张说明我是谁」，不要超过 4。
-
-## 2025 版房间（归档）
-
-源码仍是根目录的 Vite 项目（`src/App.tsx`、`src/content/objects.ts`），改完：
-
-```bash
-npm run build
-python3 build-standalone.py        # → eeeZora-双击打开.html
-python3 build-archive.py           # → archive/index.html + deploy/archive/index.html
-```
-
-`build-archive.py` 会给单文件加上 `ARCHIVE · 2025 版房间` 的角标和回主站的链接，两处归档一起更新。
-
-## 目录速记
-
-```
-src/demo3d.ts            3D 主站的场景与内容（日常主要改这里）
-demo3d.html              3D 主站的 HTML + CSS + 内嵌图，可离线打开
-build-3d.py              3D 打包脚本
-works/tree-music/        树与音乐（纯前端，可独立打开）
-works/rooms.md           对话间 Rooms 的说明（需本地服务）
-src/App.tsx ...          2025 版 2.5D 房间源码（归档）
-archive/                 归档页面（本地双击用）
-deploy/                  可直接发布的静态站
-素材/                    合成图等中间素材
-参考/                    改版前的截图，出对比图用
-```
+仓库 `xinyjiang246-code/portfolio`（分支 `main`）直接作为 GitHub Pages 发布，本地 `demo3d.html` 与仓库里的保持同步即可。

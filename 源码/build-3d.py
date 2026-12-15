@@ -9,10 +9,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parent          # 源码/
+PROJECT = ROOT.parent                 # 项目根目录
 SRC = ROOT / 'src' / 'demo3d.ts'
-MAIN = ROOT / 'demo3d.html'
-RELEASE = [ROOT / 'deploy' / 'index.html']
+MAIN = PROJECT / 'demo3d.html'
+RELEASE = [PROJECT / 'deploy' / 'index.html']
 OUTPUTS = [MAIN, *RELEASE] if '--release' in sys.argv else [MAIN]
 
 esbuild = ROOT / 'node_modules' / '.bin' / 'esbuild'
@@ -41,4 +42,4 @@ out = html[:script_start] + '<script>\n' + js + '\n</script>' + html[script_end:
 for target in OUTPUTS:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(out, encoding='utf-8')
-    print(f'OK {target.relative_to(ROOT)}  {target.stat().st_size / 1024:.0f} KB')
+    print(f'OK {target.relative_to(PROJECT)}  {target.stat().st_size / 1024:.0f} KB')
