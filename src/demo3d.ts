@@ -1031,19 +1031,21 @@ const stringMat = new THREE.MeshBasicMaterial({ color: '#cfc0a2' })
 
 /** 板子排版：改这里的 x / y / rot 就能挪位置（x 左右 ±1.85，y 上下 0.25–2.55） */
 const notes: NoteSpec[] = [
-  // 第一行：学历（本科+硕士）/ 实习 / 研究 / 作品 demo
-  { id: 'undergrad', kind: 'note', label: 'EDUCATION', x: -1.45, y: 2.05, w: 0.56, h: 0.66, rot: -0.04 },
-  { id: 'intern', kind: 'note', label: 'INTERNSHIP', x: -0.50, y: 2.05, w: 0.52, h: 0.64, rot: -0.02 },
-  { id: 'research', kind: 'sheet', label: 'RESEARCH', x: 0.45, y: 2.05, w: 0.52, h: 0.64, rot: 0.03 },
-  { id: 'demo', kind: 'sheet', label: 'PROJECTS', x: 1.40, y: 2.05, w: 0.56, h: 0.64, rot: -0.02 },
-  // 第二行：竞赛 / 技能
-  { id: 'next', kind: 'sheet', label: 'HACKATHON', x: -1.20, y: 1.15, w: 0.72, h: 0.64, rot: -0.02 },
-  { id: 'focus', kind: 'note', label: 'SKILLS', x: -0.05, y: 1.15, w: 0.78, h: 0.62, rot: 0.02 },
-  { id: 'photoB', kind: 'polaroid', x: 1.40, y: 1.18, w: 0.36, h: 0.48, rot: -0.06 },
-  { id: 'ticket', kind: 'ticket', x: -0.36, y: 0.50, w: 0.34, h: 0.44, rot: 0.05 },
+  // 第一行：01 本科 / 02 研究生 / 03 实习 / 04 竞赛
+  { id: 'undergrad', kind: 'note', label: 'EDUCATION', x: -1.44, y: 2.06, w: 0.56, h: 0.66, rot: -0.04 },
+  { id: 'grad', kind: 'note', label: 'GRAD SCHOOL', x: -0.52, y: 2.04, w: 0.56, h: 0.64, rot: 0.03 },
+  { id: 'intern', kind: 'note', label: 'INTERNSHIP', x: 0.40, y: 2.06, w: 0.52, h: 0.64, rot: -0.02 },
+  { id: 'next', kind: 'sheet', label: 'HACKATHON', x: 1.36, y: 2.05, w: 0.64, h: 0.64, rot: 0.02 },
+  // 第二行：作品（紧接黑客松之后）/ 05 研究 / 07 校园 / 06 技能
+  { id: 'demo', kind: 'sheet', label: 'PROJECTS', x: -1.46, y: 1.13, w: 0.56, h: 0.64, rot: -0.02 },
+  { id: 'research', kind: 'sheet', label: 'RESEARCH', x: -0.56, y: 1.14, w: 0.52, h: 0.64, rot: 0.03 },
+  { id: 'campus', kind: 'sheet', label: 'ON CAMPUS', x: 0.48, y: 1.13, w: 0.50, h: 0.62, rot: -0.03 },
+  { id: 'focus', kind: 'note', label: 'SKILLS', x: 1.34, y: 1.14, w: 0.74, h: 0.62, rot: 0.02 },
+  { id: 'photoB', kind: 'polaroid', x: 0.28, y: 0.50, w: 0.36, h: 0.48, rot: -0.06 },
+  { id: 'ticket', kind: 'ticket', x: 1.00, y: 0.50, w: 0.34, h: 0.44, rot: 0.05 },
   { id: 'photoA', kind: 'polaroid', x: -1.45, y: 0.54, w: 0.38, h: 0.50, rot: 0.06 },
-  { id: 'stickyA', kind: 'sticky', label: 'WHY', x: 0.90, y: 0.47, w: 0.28, h: 0.28, rot: -0.08 },
-  { id: 'hiring', kind: 'sticky', label: 'HIRING', x: 1.52, y: 0.50, w: 0.46, h: 0.38, rot: 0.07 },
+  { id: 'stickyA', kind: 'sticky', label: 'WHY', x: -0.42, y: 0.47, w: 0.28, h: 0.28, rot: -0.08 },
+  { id: 'hiring', kind: 'sticky', label: 'HIRING', x: 1.56, y: 0.50, w: 0.46, h: 0.38, rot: 0.07 },
 ]
 
 const pinPos = new Map<string, THREE.Vector3>()
@@ -1138,7 +1140,8 @@ function thread(a: string, b: string, mat: THREE.Material, sag = 0.1) {
   const hit = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.024, 5, false),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }))
   // 热区放到纸片后面：线压在纸上的部分优先点纸，空白处才点线
-  hit.position.z = -0.032
+  // 退到 -0.05：热区管半径 0.024，退 0.032 时前壁仍会顶到纸面（z 0.064），纸中间会点不动
+  hit.position.z = -0.05
   hit.userData.thread = `${a}|${b}`
   board.add(hit)
   threadHits.push(hit)
@@ -1712,8 +1715,8 @@ const hotspots: Hotspot[] = [
           + '<p><span class="k">数据与分析</span>运用 SQL、Excel 拆解统计数据，做描述性分析与跨区域比对。</p>'
           + '<p><span class="k">报告撰写</span>每双周输出一份政策研报，参与研究报告撰写，部分成果公开。</p>'
           + '<p class="en">IYRP 2026 (FAO Global Secretariat): compared national and regional rangeland and pastoralist policies against the IYRP Global Action Plan and youth recommendations; used SQL and Excel to break down statistical data for descriptive and cross-regional analysis; produced a policy brief every two weeks, with some co-authored reports made public.</p>'
-          + '</div></div>',
-          '<div class="exp"><div class="exp-h"><span class="exp-co">国家社科基金「数字经济与农民工就业质量」</span><span class="exp-role">研究助理 · 调研与访谈</span><span class="exp-time">2024.05 — 10</span></div><div class="steps">'
+          + '</div></div>'
+          + '<div class="exp"><div class="exp-h"><span class="exp-co">国家社科基金「数字经济与农民工就业质量」</span><span class="exp-role">研究助理 · 调研与访谈</span><span class="exp-time">2024.05 — 10</span></div><div class="steps">'
           + '<p><span class="k">指标体系与提纲</span>围绕「数字经济如何影响农民工就业质量」搭建评价指标体系与访谈提纲。</p>'
           + '<p><span class="k">实地深访</span>亲自赴北京、广东、广西三地完成 20 人线下深度访谈，做主题编码并用 Stata 完成数据清洗。</p>'
           + '<p><span class="k">结论与输出</span>定位社保覆盖不足、低技能岗位晋升受限两项核心短板，输出访谈总结与政策建议。</p>'
@@ -1735,8 +1738,8 @@ const hotspots: Hotspot[] = [
           + '<p><span class="k">研究设计</span>以「大气十条」为准自然实验，用双重差分（DID）识别政策效果。</p>'
           + '<p><span class="k">数据与样本</span>2007—2020 年 285 个地级市面板，匹配上市公司数据。</p>'
           + '<p class="en">A DID study of the Air Pollution Control Action Plan: a 2007–2020 panel of 285 prefecture-level cities matched with listed-firm data.</p>'
-          + '</div></div>',
-          '<div class="exp"><div class="exp-h"><span class="exp-co">数字经济与城乡收入差距实证研究</span><span class="exp-role">独立研究</span><span class="exp-time">2024.05 — 2024.10</span></div><div class="steps">'
+          + '</div></div>'
+          + '<div class="exp"><div class="exp-h"><span class="exp-co">数字经济与城乡收入差距实证研究</span><span class="exp-role">独立研究</span><span class="exp-time">2024.05 — 2024.10</span></div><div class="steps">'
           + '<p><span class="k">测度</span>熵权法测度数字经济发展水平，泰尔指数分解城乡收入差距。</p>'
           + '<p><span class="k">空间分析</span>莫兰指数检验空间集聚，空间杜宾模型（SDM）估计溢出效应；样本 274 个地级市。</p>'
           + '<p class="en">A 274-city spatial study of the digital economy and the urban–rural income gap: entropy-weight index, Theil decomposition, a Moran spatial test and a spatial Durbin model.</p>'
@@ -1776,8 +1779,8 @@ const hotspots: Hotspot[] = [
           + '<p class="en">Content operations: kept the WeChat account and website on a publishing schedule — visuals, layout and release — with on-site notes and photography during events.</p>'
           + '<p><span class="k">对接</span>与各学生组织、老师对接素材与时间节点，把零散信息汇总成可发布的内容。</p>'
           + '<p class="en">Coordination: worked with student groups and faculty on materials and deadlines, consolidating scattered inputs into publishable pieces.</p>'
-          + '</div></div>',
-          '<div class="exp"><div class="exp-h"><span class="exp-co">IPA · 活动部</span><span class="exp-role">部员</span><span class="exp-time">2026.09 — <span class="time-zh">至今</span><span class="time-en">present</span></span></div><div class="steps">'
+          + '</div></div>'
+          + '<div class="exp"><div class="exp-h"><span class="exp-co">IPA · 活动部</span><span class="exp-role">部员</span><span class="exp-time">2026.09 — <span class="time-zh">至今</span><span class="time-en">present</span></span></div><div class="steps">'
           + '<p><span class="k">活动执行</span>参与活动策划与落地：写方案、排流程、准备物料与场地，现场盯节奏与突发情况。</p>'
           + '<p class="en">Event delivery: helped plan and run events — drafting proposals, sequencing the programme, preparing materials and venue, and managing pacing and surprises on the day.</p>'
           + '<p><span class="k">协同</span>与宣传、外联等分工对接，把报名、宣传与现场执行连成一条线。</p>'
@@ -1788,8 +1791,8 @@ const hotspots: Hotspot[] = [
           + '<p class="en">Scheduling and documents: helped the department lead plan events and assign roles, keeping meeting notes, budgets and reimbursement paperwork in order.</p>'
           + '<p><span class="k">跟进</span>跟进场地、物料与嘉宾邀约进度，及时把卡点反馈给负责人。</p>'
           + '<p class="en">Follow-through: tracked venue, materials and guest invitations, flagging blockers to the lead early.</p>'
-          + '</div></div>',
-          '<div class="exp"><div class="exp-h"><span class="exp-co">北京林业大学经济管理学院政务服务团</span><span class="exp-role">会组部部长</span><span class="exp-time">2024.03 — 2025.03</span></div><div class="steps">'
+          + '</div></div>'
+          + '<div class="exp"><div class="exp-h"><span class="exp-co">北京林业大学经济管理学院政务服务团</span><span class="exp-role">会组部部长</span><span class="exp-time">2024.03 — 2025.03</span></div><div class="steps">'
           + '<p><span class="k">情境 · S</span>「经管讲坛」需要持续办下去，但活动经验靠口头交接，换届后容易断档。</p>'
           + '<p class="en">Situation: the lecture series had to keep running, but its know-how lived in people’s heads and was easily lost at each handover.</p>'
           + '<p><span class="k">任务 · T</span>作为会组部部长，把讲座做成可持续运行的系列活动，并让经验能交接给下一届。</p>'
@@ -1846,10 +1849,12 @@ const hotspots: Hotspot[] = [
     ],
   },
   boardPage('undergrad', 0, 'EDUCATION', '学历'),
+  boardPage('grad', 1, 'GRAD SCHOOL', '研究生'),
   boardPage('intern', 2, 'INTERNSHIP', '实习经历'),
-  boardPage('research', 4, 'RESEARCH', '研究经历'),
   boardPage('next', 3, 'HACKATHON', '黑客松'),
+  boardPage('research', 4, 'RESEARCH', '研究经历'),
   boardPage('focus', 5, 'SKILLS', '技能'),
+  boardPage('campus', 6, 'ON CAMPUS', '校园'),
   { ...boardPage('demo', -1, 'PROJECTS', '作品'), sectionKey: 'laptop' },
   {
     obj: stack, label: 'NOTES', pos: new THREE.Vector3(0.2, 1.32, 1.4), look: new THREE.Vector3(0.38, 0.97, -0.18),
@@ -2538,22 +2543,22 @@ function openFolder(i: number) {
 
   if (i === 0) {
     // 01 CODE：做出来的东西，放最前面给招聘方先看
-    projects.forEach((_, k) => {
-      const b = document.createElement('button')
-      b.type = 'button'
-      b.className = 'fitem fcode'
-      fillProjectCard(b, k)
-      b.addEventListener('click', () => openViewer(projects, k, 'Projects', b))
-      fItemsEl.appendChild(b)
+    // 按稿子「5 条，3+2 居中排」：两排各挂一根绳子，第一排 3 张、第二排 2 张居中
+    const rows = [projects.slice(0, 3).map((_, k) => k), projects.slice(3).map((_, k) => k + 3)]
+    rows.forEach((indexes, r) => {
+      const row = document.createElement('div')
+      row.className = 'frow'
+      row.dataset.row = String(r)
+      indexes.forEach(k => {
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.className = 'fitem fcode'
+        fillProjectCard(b, k)
+        b.addEventListener('click', () => openViewer(projects, k, 'Projects', b))
+        row.appendChild(b)
+      })
+      fItemsEl.appendChild(row)
     })
-    // 绳子末端留两个空位：还没挂上去的位置，点了没反应。之后加作品时往 projects 里加一条即可
-    for (let n = 0; n < PLACEHOLDER_SLOTS; n++) {
-      const slot = document.createElement('span')
-      slot.className = 'fitem fempty'
-      slot.setAttribute('aria-hidden', 'true')
-      slot.innerHTML = '<span class="fi-t"></span><span class="fi-cover"></span>'
-      fItemsEl.appendChild(slot)
-    }
   } else if (i === 1) {
     // 02 SOCIAL：三张翻牌卡。正面只有身份，点一下翻过去才露出主页按钮
     const makeFlip = (badge: string, title: string, line: string, goText: string, href: string) => {
@@ -3141,7 +3146,7 @@ function closeAboutExtra(restoreFocus = true) {
 }
 const boardTopics = [
   ['本科', 'Undergrad'], ['研究生', 'Grad school'], ['实习', 'Internship'],
-  ['黑客松', 'Hackathon'], ['研究', 'Research'], ['技能', 'Skills'],
+  ['黑客松', 'Hackathon'], ['研究', 'Research'], ['技能', 'Skills'], ['校园', 'On campus'],
 ]
 function renderBoardIndex(h: Hotspot) {
   paperTitle.textContent = 'Choices'
@@ -3149,9 +3154,14 @@ function renderBoardIndex(h: Hotspot) {
   paperBody.innerHTML = '<div class="about-index"></div><div class="about-more"></div>'
   const index = paperBody.querySelector('.about-index')!
   h.tabs.forEach((tab, i) => {
+    const names = boardTopics[i]
     const button = document.createElement('button')
     button.type = 'button'
-    button.textContent = boardTopics[i]?.[isEnglish ? 1 : 0] ?? tab.title
+    const zh = names?.[0] ?? tab.title
+    const en = names?.[1] ?? tab.title
+    button.innerHTML = `<span class="ai-n">${String(i + 1).padStart(2, '0')}</span>`
+      + `<span class="ai-t">${isEnglish ? en : zh}</span>`
+      + `<span class="ai-e">${isEnglish ? zh : en}</span>`
     button.addEventListener('click', () => renderSheet(h, i))
     index.append(button)
   })
@@ -3250,6 +3260,12 @@ function wirePager(view: HTMLElement, total: number, apply: (i: number) => void)
   }
   view.addEventListener('pointerup', e => finish(e.clientX))
   view.addEventListener('pointercancel', e => finish(e.clientX))
+  // 标签条点第 n 条：按差值翻过去（go 内部取模，也能回翻）
+  const jumpTo = (target: number) => {
+    if (!Number.isInteger(target) || target === gi) return
+    go(target - gi)
+  }
+  return { jumpTo }
 }
 
 function renderSheet(h: Hotspot, index = 0) {  if (active === h && h.kind === 'computer') return
@@ -3340,8 +3356,27 @@ function renderSheet(h: Hotspot, index = 0) {  if (active === h && h.kind === 'c
     if (pages.length) {
       // 经历页：一页一个模块（公司 / 岗位 / 时间 + 下面分点），第二个模块起用箭头翻页
       const countOf = (i: number) => `${String(i + 1).padStart(2, '0')} / ${String(pages.length).padStart(2, '0')}`
+      // 多条经历时，把「有哪几条」直接摊在分页条上，避免只看到第一条就以为漏写了
+      const labelOf = (html: string) => {
+        const box = document.createElement('div')
+        box.innerHTML = html
+        const co = box.querySelector('.exp-co')?.textContent?.trim() ?? ''
+        if (!co) return ''
+        const m = co.match(/^(.*?)（([^）]+)）\s*$/)
+        if (m) return (m[1].length <= 8 ? m[1] : m[2]).trim()
+        return co.split(/[\s·]/)[0]
+      }
+      const labels = pages.map(labelOf)
+      // 只有「一页一条经历」时才用名字标签；一页多条（合并页）用页码，免得标签既长又不准
+      const countExp = (html: string) => (html.match(/class="exp"/g) ?? []).length
+      const useTabs = pages.length > 1 && labels.every(Boolean) && pages.every(p => countExp(p) === 1)
+      const pagerHtml = pages.length > 1
+        ? `<div class="pg-nav"><button type="button" class="pg-prev" aria-label="上一页">←</button>${useTabs
+          ? `<div class="pg-tabs">${labels.map((l, k) => `<button type="button" class="pg-tab${k === 0 ? ' is-on' : ''}" data-i="${k}">${l}</button>`).join('')}</div>`
+          : `<span class="pg-count">${countOf(0)}</span>`}<button type="button" class="pg-next" aria-label="下一页">→</button></div>`
+        : ''
       paper.classList.add('pg-mode', 'pg-text')
-      paperBody.innerHTML = `<div class="pg-view"><div class="copy"><div class="copy-body namecard">${blockHtml(pages[0])}</div></div>${pages.length > 1 ? `<div class="pg-nav"><button type="button" class="pg-prev" aria-label="上一页">←</button><span class="pg-count">${countOf(0)}</span><button type="button" class="pg-next" aria-label="下一页">→</button></div>` : ''}</div>${metaHtml}`
+      paperBody.innerHTML = `<div class="pg-view"><div class="copy"><div class="copy-body namecard">${blockHtml(pages[0])}</div></div>${pagerHtml}</div>${metaHtml}`
       // 顶部酒红细线随进度变长：第一页六成、逐页递增、最后一页铺满；单页保持满宽
       const lineOf = (i: number) => pages.length <= 1 ? 1 : 0.6 + 0.4 * i / (pages.length - 1)
       const copyBEl = paperBody.querySelector('.copy-body') as HTMLElement
@@ -3350,12 +3385,15 @@ function renderSheet(h: Hotspot, index = 0) {  if (active === h && h.kind === 'c
       if (pages.length > 1) {
         const view = paperBody.querySelector('.pg-view') as HTMLElement
         const copyB = view.querySelector('.copy-body') as HTMLElement
-        const cnt = view.querySelector('.pg-count') as HTMLElement
-        wirePager(view, pages.length, i => {
+        const cnt = view.querySelector('.pg-count') as HTMLElement | null
+        const chips = [...view.querySelectorAll<HTMLButtonElement>('.pg-tab')]
+        const pager = wirePager(view, pages.length, i => {
           copyB.innerHTML = blockHtml(pages[i])
           copyBStyle.setProperty('--pg-line', String(lineOf(i)))
-          cnt.textContent = countOf(i)
+          if (cnt) cnt.textContent = countOf(i)
+          chips.forEach((b, k) => b.classList.toggle('is-on', k === i))
         })
+        chips.forEach(b => b.addEventListener('click', () => pager.jumpTo(Number(b.dataset.i))))
       }
     } else if (shots.length) {
       const capOf = (i: number) => t.captions?.[i] ?? ''
