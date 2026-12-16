@@ -979,6 +979,7 @@ function photoPolaroid(src: string, caption: string) {
   g.fillStyle = '#f9f6ef'; g.fillRect(0, 0, 256, 340)
   const x = 20, y = 20, w = 216, h = 200
   const drawCaption = () => {
+    if (!caption) return
     g.fillStyle = '#464139'; g.font = 'bold 12px Courier New'; g.textAlign = 'left'
     g.fillText(caption, 24, 262)
     g.fillStyle = 'rgba(90,82,66,.45)'; g.fillRect(24, 270, 70, 1.5)
@@ -1045,16 +1046,19 @@ const notes: NoteSpec[] = [
   { id: 'ticket', kind: 'ticket', x: 1.00, y: 0.50, w: 0.34, h: 0.44, rot: 0.05 },
   { id: 'photoA', kind: 'polaroid', x: -1.45, y: 0.54, w: 0.38, h: 0.50, rot: 0.06 },
   { id: 'stickyA', kind: 'sticky', label: 'WHY', x: -0.42, y: 0.47, w: 0.28, h: 0.28, rot: -0.08 },
+  { id: 'album', kind: 'polaroid', x: 1.56, y: 0.50, w: 0.42, h: 0.52, rot: 0.07 },
 ]
 
 const pinPos = new Map<string, THREE.Vector3>()
 const noteMeshes = new Map<string, THREE.Mesh>()
 notes.forEach(n => {
-  const tex = n.id === 'photoA' && BOARD_A_ART
-    ? photoPolaroid(BOARD_A_ART, 'WEIMING / BEIJING')
-    : n.id === 'photoB' && BOARD_B_ART
-      ? photoPolaroid(BOARD_B_ART, 'SPORTS MEET / SZ')
-      : paperTexture(n.kind, n.label, n.w / n.h)
+  const tex = n.id === 'album'
+    ? (TRAVEL_A ? photoPolaroid(TRAVEL_A, '') : paperTexture('shot', '', n.w / n.h))
+    : n.id === 'photoA' && BOARD_A_ART
+      ? photoPolaroid(BOARD_A_ART, 'WEIMING / BEIJING')
+      : n.id === 'photoB' && BOARD_B_ART
+        ? photoPolaroid(BOARD_B_ART, 'SPORTS MEET / SZ')
+        : paperTexture(n.kind, n.label, n.w / n.h)
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })
   const p = new THREE.Mesh(new THREE.PlaneGeometry(n.w, n.h), mat)
   p.position.set(n.x, n.y, 0.064)
@@ -1594,7 +1598,7 @@ for (let i = 0; i < 5; i++) {
 
 // ---------- interaction ----------
 type SheetTab = { label: string; title: string; sub: string; body?: string; bodies?: string[]; pages?: string[]; meta?: string[]; art?: string; arts?: string[]; captions?: string[] }
-type Hotspot = { obj: THREE.Object3D; label: string; tag?: string; tabIndex?: number; pos: THREE.Vector3; look: THREE.Vector3; tabs: SheetTab[]; kind?: 'computer'; sectionKey?: string }
+type Hotspot = { obj: THREE.Object3D; label: string; tag?: string; tabIndex?: number; pos: THREE.Vector3; look: THREE.Vector3; tabs: SheetTab[]; kind?: 'computer' | 'album'; sectionKey?: string }
 const BOARD_CAM_POS = new THREE.Vector3(-0.35, 2.15, 1.55)
 const BOARD_CAM_LOOK = new THREE.Vector3(-0.9, 1.5, -3.15)
 // 每张纸片各有自己的中英文名：label 用于英文提示，tag 用于中文提示
@@ -1812,6 +1816,10 @@ const hotspots: Hotspot[] = [
   boardPage('research', 4, 'RESEARCH', '研究经历'),
   boardPage('focus', 5, 'SKILLS', '技能'),
   boardPage('campus', 6, 'ON CAMPUS', '校园'),
+  {
+    obj: noteMeshes.get('album')!, label: 'TRAVEL LOG', tag: '旅行相册', kind: 'album',
+    pos: BOARD_CAM_POS, look: BOARD_CAM_LOOK, tabs: [],
+  },
   { ...boardPage('demo', -1, 'PROJECTS', '作品'), sectionKey: 'laptop' },
   {
     obj: stack, label: 'NOTES', pos: new THREE.Vector3(0.2, 1.32, 1.4), look: new THREE.Vector3(0.38, 0.97, -0.18),
@@ -2194,10 +2202,6 @@ const albumEl = document.getElementById('album')!
 const spreadEl = document.getElementById('spread')!
 const abImg = document.getElementById('abImg') as HTMLImageElement
 const abPeek = document.getElementById('abPeek') as HTMLImageElement
-const abNum = document.getElementById('abNum')!
-const abTitle = document.getElementById('abTitle')!
-const abBody = document.getElementById('abBody')!
-const abMeta = document.getElementById('abMeta')!
 const abCount = document.getElementById('abCount')!
 const viewer = document.getElementById('viewer')!
 const vNum = document.getElementById('vNum')!
@@ -2570,6 +2574,31 @@ function closeFolder() {
 
 // ---------- 相册 ----------
 let albumI = 0
+let albumFromBoard = false
+function openAlbumFromBoard() {
+  albumFromBoard = true
+  aboutExtra = false
+  paperWrap.inert = true
+  document.body.classList.add('in-album')
+  desktop.classList.add('show', 'from-about')
+  const back = document.getElementById('abBack')!
+  back.dataset.ui = 'desk'
+  back.textContent = t('desk')
+  document.getElementById('abDesk')!.hidden = true
+  openAlbum(0)
+}
+function closeAlbumFromBoard() {
+  if (!albumFromBoard) return
+  albumFromBoard = false
+  closeAlbum()
+  document.body.classList.remove('in-album')
+  desktop.classList.remove('show', 'from-about')
+  paperWrap.inert = false
+  const back = document.getElementById('abBack')!
+  back.dataset.ui = 'backAbout'
+  back.textContent = t('backAbout')
+  document.getElementById('abDesk')!.hidden = false
+}
 function openAlbum(i: number) {
   albumI = i
   renderAlbum(0)
@@ -2584,10 +2613,6 @@ function renderAlbum(dir: number) {
   const f = travelShots[albumI]
   abImg.src = f.image || ''
   abPeek.src = travelShots[(albumI + 1) % n].image || ''
-  abNum.textContent = `TRAVEL LOG · ${f.date}`
-  abTitle.textContent = f.title
-  abBody.textContent = f.body
-  abMeta.innerHTML = f.meta.map(m => `<span>${m}</span>`).join('')
   abCount.textContent = `${String(albumI + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`
   if (dir) {
     spreadEl.classList.remove('flip', 'flipback')
@@ -2729,7 +2754,7 @@ function backFromFolder() {
   else closeSheet()
 }
 document.getElementById('fBack')!.onclick = backFromFolder
-document.getElementById('abBack')!.onclick = () => { if (aboutExtra) closeAboutExtra(); else closeAlbum() }
+document.getElementById('abBack')!.onclick = () => { if (albumFromBoard) closeAlbumFromBoard(); else if (aboutExtra) closeAboutExtra(); else closeAlbum() }
 document.getElementById('abDesk')!.onclick = () => closeSheet()
 document.getElementById('abPrev')!.onclick = () => stepAlbum(-1)
 document.getElementById('abNext')!.onclick = () => stepAlbum(1)
@@ -2754,6 +2779,7 @@ addEventListener('keydown', e => {
     else if (e.key === 'Escape') {
       e.preventDefault(); e.stopImmediatePropagation()
       if (viewerOpen) closeViewer()
+      else if (albumFromBoard) closeAlbumFromBoard()
       else if (aboutExtra) closeAboutExtra()
       else closeAlbum()
     }
@@ -3397,6 +3423,7 @@ function closeSheet() {
   closeViewer(false)
   closeAboutExtra(false)
   closeAlbum()
+  if (albumFromBoard) closeAlbumFromBoard()
   closeFolder()
   paperWrap.classList.remove('show')
   crateWrap.classList.remove('show')
@@ -3593,6 +3620,7 @@ canvas.addEventListener('click', ev => {
   if (h) {
     tag.classList.remove('show')
     if (h.sectionKey) { openSection(h.sectionKey); return }
+    if (h.kind === 'album') { openAlbumFromBoard(); return }
     if (h.tabIndex !== undefined && h.tabIndex >= 0) {
       const bh = hotspots.find(x => x.obj === board)
       if (bh) renderSheet(bh, h.tabIndex)
