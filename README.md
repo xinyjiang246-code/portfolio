@@ -42,6 +42,8 @@ python3 源码/build-3d.py
 | `?open=board&tab=0…6` | 直接打开软木板第 N 个主题页（01 本科 … 07 校园） |
 | `?theme=night` | 夜间模式 |
 
+封面有一个「直接看内容 / VIEW CONTENT」入口，点它直达「Choices」索引页（7 个主题 + 社媒 + 相册，一页一页点着看），手机扫码进来不想在 3D 里拖拽时用这个最省事。二维码仍指向首页封面，看到这个入口即可。
+
 ## 线上发布
 
 仓库 `xinyjiang246-code/portfolio`（分支 `main`）直接作为 GitHub Pages 发布，本地 `demo3d.html` 与仓库里的保持同步即可。

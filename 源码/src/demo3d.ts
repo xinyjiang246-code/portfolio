@@ -3942,6 +3942,18 @@ introEl?.addEventListener('click', startFromIntro)
 introEl?.addEventListener('keydown', e => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startFromIntro() }
 })
+// 封面副入口：手机扫二维码进来不用在 3D 里拖拽，直接进「Choices」索引页，一页一页点着看
+const introContent = document.getElementById('introContent')
+introContent?.addEventListener('click', e => {
+  e.stopPropagation()
+  if (entered) { openSection('board'); return }
+  pendingEntry = () => openSection('board')
+  dismissIntro()
+  enterScene()
+})
+introContent?.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation() }
+})
 // ?still 直接落定不走封面；普通访问停在封面，等点一下才推镜
 // （深链 ?open / ?folder 后面会自己 dismissIntro + enterScene）
 
