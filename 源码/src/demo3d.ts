@@ -1045,7 +1045,6 @@ const notes: NoteSpec[] = [
   { id: 'ticket', kind: 'ticket', x: 1.00, y: 0.50, w: 0.34, h: 0.44, rot: 0.05 },
   { id: 'photoA', kind: 'polaroid', x: -1.45, y: 0.54, w: 0.38, h: 0.50, rot: 0.06 },
   { id: 'stickyA', kind: 'sticky', label: 'WHY', x: -0.42, y: 0.47, w: 0.28, h: 0.28, rot: -0.08 },
-  { id: 'hiring', kind: 'sticky', label: 'HIRING', x: 1.56, y: 0.50, w: 0.46, h: 0.38, rot: 0.07 },
 ]
 
 const pinPos = new Map<string, THREE.Vector3>()
@@ -1806,62 +1805,6 @@ const hotspots: Hotspot[] = [
         meta: ['Campus', 'BFU'] },
     ],
   },
-  {
-    obj: noteMeshes.get('hiring')!, label: 'HIRING VIEW', tag: '招聘视角',
-    pos: new THREE.Vector3(1.35, 1.25, -0.45), look: new THREE.Vector3(0.56, 0.70, -3.60),
-    tabs: [
-      { label: '01 · Build', title: 'Build / AI product', sub: '四个方向之一 · 独立做完',
-        body: '<div class="steps">'
-          + '<p>慢活小铺、摸鱼阅读器、Christmas Gesture Lab、对话间、树与音乐，加上你现在看到的这个 3D 桌面，都是独立设计、实现和收口。</p>'
-          + '<p class="en">Slow Life Shop, Moyu Reader, Christmas Gesture Lab, Rooms, Tree &amp; Music, plus this 3D desk — each designed, built and finished independently.</p>'
-          + '<p>用 Codex / Claude / Trae 做 Vibe-Coding，把需求拆成可执行步骤；先让它跑起来，再一刀一刀修。前端、交互、文案和视觉一个人收口。</p>'
-          + '<p class="en">Vibe-coding with Codex / Claude / Trae: break a request into executable steps, get it running, then refine. Frontend, interaction, copy and visuals all owned end to end.</p>'
-          + '<p>作品文件夹（<a href="?open=projects">?open=projects</a>）和 GitHub，每件都写明了改动的判断和做到什么程度。</p>'
-          + '<p class="en">Projects folder (<a href="?open=projects">?open=projects</a>) and GitHub — each entry states the judgement I changed and how far it got.</p>'
-          + '</div>',
-        meta: ['BUILD', 'AI PRODUCT'] },
-      { label: '02 · Research', title: 'Research', sub: '四个方向之一 · 问题先问对',
-        body: '<div class="steps">'
-          + '<p>问题先拆小，再看材料，最后才决定用什么方法——不先挑工具。</p>'
-          + '<p class="en">Shrink the question first, then read the material, then pick a method — never the tool first.</p>'
-          + '<p>在 IYRP 2026（FAO 秘书处）做政策文本比对与 SQL / Excel 分析；国家社科基金项目跑了 20 人深访、用 Stata 清洗；福建林场用 MATLAB 搭三方演化博弈，写了 6 万字论文；「大气十条」用 DID 识别政策效果。</p>'
-          + '<p class="en">Policy-text comparison and SQL / Excel analysis at IYRP 2026 (FAO Secretariat); 20 in-depth interviews and Stata cleaning on a National Social Science Fund project; a MATLAB three-party evolutionary game and a 60,000-character paper on state-owned forest farms; a DID study of the air-quality action plan.</p>'
-          + '<p>用到的 SQL / Python / Stata / MATLAB / Excel 都是实际跑过数据的；详见「研究经历」页。</p>'
-          + '<p class="en">SQL, Python, Stata, MATLAB and Excel are all tools I have actually run data through. See the Research page.</p>'
-          + '</div>',
-        meta: ['RESEARCH', 'METHOD'] },
-      { label: '03 · Content', title: 'Content & global', sub: '四个方向之一 · 把话说明白',
-        body: '<div class="steps">'
-          + '<p>小红书上的观察与经验手记、抖音上的城市片段；这个站是中英两套文案，不是互译。</p>'
-          + '<p class="en">Field notes and how-to posts on Xiaohongshu, city clips on Douyin; this site runs two separate Chinese and English copies, not translations.</p>'
-          + '<p>中文管语气，英文管信息：英文句子短、动词开头，三秒内能看到角色和结果。</p>'
-          + '<p class="en">Chinese carries the tone, English carries the information: short sentences, verbs first, role and result visible in three seconds.</p>'
-          + '<p>STL 全英文普通法课程，每天读 case、写 brief；能直接读英文社区讨论和产品文档（雅思 7.5）。</p>'
-          + '<p class="en">All-English common-law classes at STL — a case and a brief every day; I read English community discussions and product docs directly (IELTS 7.5).</p>'
-          + '<p>社媒文件夹；站内右上角 EN / 中文。</p>'
-          + '<p class="en">Social folder; EN / 中文 toggle at the top right.</p>'
-          + '</div>',
-        meta: ['CONTENT', 'GLOBAL'] },
-      { label: '04 · Strategy', title: 'Strategy', sub: '四个方向之一 · 把规则变成流程',
-        body: '<div class="steps">'
-          + '<p>把规则变成可执行、可举证、可回退的流程，而不是一份写完就放着的文件。</p>'
-          + '<p class="en">Turn a rule into an executable, auditable and reversible process — not a document that sits finished.</p>'
-          + '<p>SHEIN 黑客松主笔 62 条合规规则的判定口径，拆成 26 列台账，公开集 64/64 通过、改版可对比可回滚；字节挑战赛独立建 TRUE MARGIN 模型，判定「不加场」并给出可核验的动作。</p>'
-          + '<p class="en">At the SHEIN hackathon I authored criteria for 62 compliance rules in a 26-column ledger — 64/64 on the public set, version changes comparable and roll-backable. At ByteDance I built the TRUE MARGIN model solo, ruled out a livestream extension and issued a checkable action.</p>'
-          + '<p>两场比赛都按情境—任务—行动—结果写清楚，详见「黑客松」页。</p>'
-          + '<p class="en">Both cases are written up situation–task–action–result on the Hackathon page.</p>'
-          + '</div>',
-        meta: ['STRATEGY', 'LEGAL'] },
-      { label: '05 · CV', title: 'CV on request', sub: '完整简历 · 邮件索取',
-        body: '<div class="steps">'
-          + '<p>站上不放 PDF。写明来意和机构，回信附完整简历，一人一份。</p>'
-          + '<p>公开挂文件会被抓取；按请求寄，既快一点，也知道这份给了谁。</p>'
-          + '<p><a href="' + MAILTO + '">jiangxyzora@163.com</a></p>'
-          + '</div>'
-          + '<p class="en"><b>On request.</b> No PDF is hosted here. Write with your organisation and role, and a full CV comes back by email, prepared for you. Public files get scraped; sending on request is faster and tells me who has it.</p>',
-        meta: ['CV', 'ON REQUEST'] },
-    ],
-  },
   boardPage('undergrad', 0, 'EDUCATION', '学历'),
   boardPage('grad', 1, 'GRAD SCHOOL', '研究生'),
   boardPage('intern', 2, 'INTERNSHIP', '实习经历'),
@@ -2450,7 +2393,7 @@ const strings = {
   social: ['社媒', 'Social links'], album: ['旅行相册', 'Travel album'], contact: ['联系', 'Contact'],
   boardIntro: ['教育、研究，以及做项目时的选择。', 'Education, research and the choices behind my work.'],
   night: ['夜间', 'Night'], day: ['白天', 'Day'],
-  hiring: ['招聘视角', 'Hiring view'], archive: ['归档', 'Archive'],
+  archive: ['归档', 'Archive'],
   helpTitle: ['怎么逛', 'How to explore'],
   helpDrag: ['拖动', 'Drag'], helpDragText: ['环视桌面', 'Look around the desk'],
   helpClick: ['点击物件', 'Click things'], helpClickText: ['打开内容 · 抽屉能拉 · 台灯能开关', 'Open things · drawers pull · lamp toggles'],
@@ -3180,14 +3123,6 @@ function renderBoardIndex(h: Hotspot) {
     index.append(button)
   })
   const more = paperBody.querySelector('.about-more')!
-  const hiring = hotspots.find(h => h.label === 'HIRING VIEW')
-  if (hiring) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.textContent = isEnglish ? 'Hiring view · four angles' : '招聘视角 · 四个方向'
-    button.addEventListener('click', () => renderSheet(hiring))
-    more.append(button)
-  }
   for (const kind of ['social', 'album'] as const) {
     const button = document.createElement('button')
     button.type = 'button'
@@ -4020,11 +3955,6 @@ if (deepLink) {
     const key = aliases[link] ?? link
     const tab = Number(qs.get('tab'))
     const boardTarget = sections.find(item => item.key === 'board')!.target
-    if (link === 'hiring') {
-      const h = hotspots.find(x => x.label === 'HIRING VIEW')
-      if (h) renderSheet(h)
-      return
-    }
     if (key === 'board' && qs.has('tab') && boardTarget.tabs[tab]) renderSheet(boardTarget, tab)
     else openSection(key)
     // ?open=projects&item=3：直接翻到某一件作品
