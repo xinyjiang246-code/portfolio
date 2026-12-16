@@ -2818,8 +2818,6 @@ addEventListener('resize', () => { renderDesk() })
 const tag = document.getElementById('tag')!
 const paperWrap = document.getElementById('paperWrap')!
 const tabsEl = document.getElementById('tabs')!
-const topicNav = document.getElementById('topicNav')!
-const topicCount = document.getElementById('topicCount')!
 const paperTitle = document.getElementById('paperTitle')!
 const paperSub = document.getElementById('paperSub')!
 const paperBody = document.getElementById('paperBody')!
@@ -3289,7 +3287,6 @@ function renderSheet(h: Hotspot, index = 0) {  if (active === h && h.kind === 'c
     document.getElementById('crateClose')!.focus({ preventScroll: true })
   } else if (h.obj === board && index === -1) {
     tabsEl.style.display = 'none'
-    topicNav.classList.remove('show')
     renderBoardIndex(h)
     paperWrap.classList.add('show')
     paper.scrollTop = 0
@@ -3298,13 +3295,6 @@ function renderSheet(h: Hotspot, index = 0) {  if (active === h && h.kind === 'c
   } else {
     tabsEl.innerHTML = ''
     tabsEl.style.display = h.obj !== board && h.tabs.length > 1 ? '' : 'none'
-    // 关于我：用一条独立的翻页条，六个主题直接连续翻
-    if (h.obj === board && h.tabs.length > 1) {
-      topicNav.classList.add('show')
-      topicCount.textContent = `${String(index + 1).padStart(2, '0')} / ${String(h.tabs.length).padStart(2, '0')}`
-    } else {
-      topicNav.classList.remove('show')
-    }
     h.tabs.forEach((t, i) => {
       const b = document.createElement('button')
       b.textContent = t.label
@@ -3446,13 +3436,6 @@ function backToAbout() {
   paperBody.querySelectorAll<HTMLButtonElement>('.about-index button')[index]?.focus({ preventScroll: true })
 }
 boardBack.addEventListener('click', backToAbout)
-// 关于我：六个主题直接连续翻，不回索引、不回桌面
-function stepBoardTopic(d: number) {
-  if (!active || active.obj !== board || activeTab < 0 || active.tabs.length < 2) return
-  renderSheet(active, (activeTab + d + active.tabs.length) % active.tabs.length)
-}
-document.getElementById('topicPrev')!.addEventListener('click', () => stepBoardTopic(-1))
-document.getElementById('topicNext')!.addEventListener('click', () => stepBoardTopic(1))
 paperWrap.addEventListener('click', e => { if (e.target === paperWrap) closeSheet() })
 document.getElementById('brand')!.addEventListener('click', closeSheet)
 // 照片不提供下载入口：禁右键、禁拖拽
@@ -3490,16 +3473,7 @@ addEventListener('keydown', e => {
     else closeSheet()
     return
   }
-  if (!viewerOpen) {
-    if (!active) return
-    // 关于我的主题页：左右键翻主题（页面顶部有 01/06 → 的翻页条）
-    if (active.obj === board && activeTab >= 0) {
-      if (e.key === 'ArrowLeft') stepBoardTopic(-1)
-      if (e.key === 'ArrowRight') stepBoardTopic(1)
-      return
-    }
-    return
-  }
+  if (!viewerOpen) return
   if (e.key === 'ArrowLeft') stepViewer(-1)
   if (e.key === 'ArrowRight') stepViewer(1)
 })
