@@ -1942,30 +1942,30 @@ document.getElementById('crateNext')!.onclick = () => flipCrate(1)
 document.getElementById('crateClose')!.onclick = () => closeSheet()
 
 // ---------- 影视作品：风琴袋，从袋口抽一份文件出来 ----------
-type Film = { title: string; meta: string; body?: string; poster: string }
+type Film = { title: string; titleEn?: string; meta: string; metaEn?: string; body?: string; bodyEn?: string; poster: string }
 const films: Film[] = [
   { title: 'Yes Minister', meta: 'BBC · 1980—84', poster: FILM_POSTERS[0],
-    body: '第一集就把「公开政府」变成公开一份日程表。整部剧的笑点都长在同一处：决定不是没做，只是被「在适当的时候」推到了没人记得的时候。' },
+    body: '第一集就把「公开政府」变成公开一份日程表。整部剧的笑点都长在同一处：决定不是没做，只是被「在适当的时候」推到了没人记得的时候。', bodyEn: `From episode one, "open government" becomes a published calendar. Every joke lands in the same place: decisions aren't unmade — they're pushed to "the right time" until nobody remembers.` },
   { title: 'Better Call Saul', meta: 'AMC · 2015—22', poster: FILM_POSTERS[1],
-    body: 'Chicanery 那场听证会，Chuck 被自己设下的电池拖垮——他没说谎，只是让程序替他把话说完了。Jimmy 后来学会同一招，手艺更便宜一点。' },
-  { title: '白色巨塔', meta: '富士台 · 2003', poster: FILM_POSTERS[2],
-    body: '前半是教授选举，后半是法庭。同一个人在两套制度里被同一种东西推着走；里见越说越小声的时候，我越坐不住。' },
+    body: 'Chicanery 那场听证会，Chuck 被自己设下的电池拖垮——他没说谎，只是让程序替他把话说完了。Jimmy 后来学会同一招，手艺更便宜一点。', bodyEn: `At the Chicanery hearing, Chuck is undone by the battery he set up himself — he never lied; he let procedure finish his sentence for him. Jimmy learns the same move later, a cheaper version of the craft.` },
+  { title: '白色巨塔', titleEn: 'The Great White Tower', meta: '富士台 · 2003', metaEn: 'Fuji TV · 2003', poster: FILM_POSTERS[2],
+    body: '前半是教授选举，后半是法庭。同一个人在两套制度里被同一种东西推着走；里见越说越小声的时候，我越坐不住。', bodyEn: `The first half is a professorial election, the second a courtroom. The same person is driven by the same thing through two systems; the quieter Satomi spoke, the more restless I became.` },
   { title: 'Sherlock', meta: 'BBC · 2017 · S4', poster: FILM_POSTERS[3],
-    body: '推理退到后面去了，剩下的是「骗」。The Lying Detective 里他用一个更离谱的谎去逼出真话，编剧在对这个角色做一样的事。' },
+    body: '推理退到后面去了，剩下的是「骗」。The Lying Detective 里他用一个更离谱的谎去逼出真话，编剧在对这个角色做一样的事。', bodyEn: `Detection moves to the back and what remains is deception. In "The Lying Detective" he uses a wilder lie to force out the truth — the writers do the same thing to the character.` },
   { title: 'True Detective', meta: 'HBO · 2014 · S1', poster: FILM_POSTERS[4],
-    body: '两个人坐在审讯室里讲同一段过去，讲得越细越不可信。真正好的不是 Carcosa，是 Rust 那套「时间是个平圆」——听着像哲学，用起来是脱罪。' },
+    body: '两个人坐在审讯室里讲同一段过去，讲得越细越不可信。真正好的不是 Carcosa，是 Rust 那套「时间是个平圆」——听着像哲学，用起来是脱罪。', bodyEn: `Two people recount the same past in an interrogation room; the more detail, the less believable. The great thing isn't Carcosa — it's Rust's "time is a flat circle": philosophy that works as an alibi.` },
   { title: 'Saw III', meta: 'Darren Lynn Bousman · 2006', poster: FILM_POSTERS[5],
-    body: '竖锯快死了，Amanda 替他执行。这一部残忍的地方在于题目本身是公平的：规则写得清清楚楚，只是没人做得到。' },
+    body: '竖锯快死了，Amanda 替他执行。这一部残忍的地方在于题目本身是公平的：规则写得清清楚楚，只是没人做得到。', bodyEn: `Jigsaw is dying; Amanda carries out his work. What makes this one cruel is that the test itself is fair — the rules are written plainly, nobody can meet them.` },
   { title: 'Inside No. 9', meta: 'BBC · 2014—24', poster: FILM_POSTERS[6],
-    body: '一个门牌号，一个空间，最后三分钟翻一次面。S01E02 一句台词都没有；The 12 Days of Christine 用一张日历把一个人一生的时差排完了。' },
+    body: '一个门牌号，一个空间，最后三分钟翻一次面。S01E02 一句台词都没有；The 12 Days of Christine 用一张日历把一个人一生的时差排完了。', bodyEn: `One address, one room, one flip in the last three minutes. S01E02 has no dialogue; "The 12 Days of Christine" fits a lifetime of missed timing onto a calendar.` },
   { title: 'Skins', meta: 'E4 · 2007', poster: FILM_POSTERS[7],
-    body: '一集一个视角，同一个周末在五个人眼里是五件不同的事。青春片里少见的，是把「没人管」拍成恐怖片而不是浪漫片。' },
-  { title: '一一 Yi Yi', meta: 'Edward Yang · 2000', poster: FILM_POSTERS[8],
-    body: '洋洋拍所有人的后脑勺，因为「你看不到自己的后脑勺」。婆婆躺在床上，全家人只好对着空气自述——杨德昌把这件事拍得一点都不煽情。' },
+    body: '一集一个视角，同一个周末在五个人眼里是五件不同的事。青春片里少见的，是把「没人管」拍成恐怖片而不是浪漫片。', bodyEn: `One perspective per episode — the same weekend becomes five different stories. Rare in a coming-of-age show: "nobody watching" is filmed as horror, not romance.` },
+  { title: '一一 Yi Yi', titleEn: 'Yi Yi: A One and a Two', meta: 'Edward Yang · 2000', poster: FILM_POSTERS[8],
+    body: '洋洋拍所有人的后脑勺，因为「你看不到自己的后脑勺」。婆婆躺在床上，全家人只好对着空气自述——杨德昌把这件事拍得一点都不煽情。', bodyEn: `Yangyang photographs the backs of heads, because "you can't see your own." With his grandmother bedridden, the family introduces themselves to empty air — Edward Yang films it without a trace of sentimentality.` },
   { title: 'Soul', meta: 'Pixar · 2020', poster: FILM_POSTERS[9],
-    body: 'Joe 想了一辈子上台，真上台那天下午和别的下午没差。正片其实是 22 号收集的那堆破烂：火花不是目标，是还愿意咬一口披萨。' },
+    body: 'Joe 想了一辈子上台，真上台那天下午和别的下午没差。正片其实是 22 号收集的那堆破烂：火花不是目标，是还愿意咬一口披萨。', bodyEn: `Joe spent his life wanting the stage; the afternoon he gets it feels like any other. The real film is the junk 22 collects: a spark isn't a goal — it's still wanting to take a bite of pizza.` },
   { title: 'La bola negra', meta: 'Calvo / Ambrossi · 2026', poster: FILM_POSTERS[10],
-    body: '1932 年那场投票是全片最冷的戏：没有一个人恨他，规矩自己完成了排除。三条时间线里传下来的不是爱，是这套投票程序。' },
+    body: '1932 年那场投票是全片最冷的戏：没有一个人恨他，规矩自己完成了排除。三条时间线里传下来的不是爱，是这套投票程序。', bodyEn: `The 1932 vote is the coldest scene: nobody hates him, procedure does the excluding on its own. What passes down the three timelines isn't love — it's that voting ritual.` },
 ]
 
 const filmWrap = document.getElementById('filmWrap')!
@@ -2035,8 +2035,8 @@ function buildFilmFile() {
     const row = document.createElement('button')
     row.type = 'button'
     row.className = f.body ? 'fx-row' : 'fx-row no-body'
-    row.innerHTML = `<span class="fx-n">${n}</span><span class="fx-t">${f.title}</span>
-      <span class="fx-k">${f.meta}</span><span class="fx-body">${f.body ?? ''}</span>`
+    row.innerHTML = `<span class="fx-n">${n}</span><span class="fx-t"><span class="i18n-zh">${f.title}</span><span class="i18n-en">${f.titleEn ?? f.title}</span></span>
+      <span class="fx-k"><span class="i18n-zh">${f.meta}</span><span class="i18n-en">${f.metaEn ?? f.meta}</span></span><span class="fx-body"><span class="i18n-zh">${f.body ?? ''}</span><span class="i18n-en">${f.bodyEn ?? f.body ?? ''}</span></span>`
     if (f.body) row.addEventListener('click', toggle)
     filmIndexEl.appendChild(row)
   })
@@ -2494,11 +2494,11 @@ function openFolder(i: number) {
   fNameEl.textContent = i === 0 ? 'Projects' : i === 1 ? t('social') : t('album')
   folderEl.classList.toggle('work-line', i === 0)
   document.getElementById('fBack')!.textContent = legacyHall ? (isEnglish ? 'Back to the hall' : '返回走廊') : t(aboutExtra ? 'backAbout' : 'desk')
-  fDescEl.textContent = i === 0
+  fDescEl.innerHTML = i === 0
     ? 'Pick a sheet to see how it was made.'
     : i === 1
-      ? '发出去的那一层。账号、主页，还有一份按请求寄出的简历。'
-      : '没发出去的那一层。照片、几句没写完的话。'
+      ? '<span class="i18n-zh">发出去的那一层。账号、主页，还有一份按请求寄出的简历。</span><span class="i18n-en">The outward layer. Accounts, profiles, and a CV sent on request.</span>'
+      : '<span class="i18n-zh">没发出去的那一层。照片、几句没写完的话。</span><span class="i18n-en">The private layer. Photos and a few unfinished notes.</span>'
   fItemsEl.innerHTML = ''
   fItemsEl.classList.toggle('flips', i === 1)
 
@@ -2560,7 +2560,7 @@ function openFolder(i: number) {
     b.type = 'button'
     b.className = 'fitem falbum'
     b.innerHTML = `<span class="alb-cover"><img src="${travelShots[0].image}" alt=""></span>
-      <span class="fi-n">相册</span><span class="fi-l">TRAVEL LOG · ${travelShots.length} 张，翻着看</span>`
+      <span class="fi-n"><span class="i18n-zh">相册</span><span class="i18n-en">Album</span></span><span class="fi-l"><span class="i18n-zh">TRAVEL LOG · ${travelShots.length} 张，翻着看</span><span class="i18n-en">TRAVEL LOG · ${travelShots.length} shots, flip through</span></span>`
     b.addEventListener('click', () => openAlbum(0))
     fItemsEl.appendChild(b)
   }
